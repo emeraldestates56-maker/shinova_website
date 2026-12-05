@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SHINOVA Admin Dashboard</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 20px;
+      background: #101714;
+      color: white;
+      font-family: Arial, sans-serif;
+    }
+
+    .container {
+      max-width: 950px;
+      margin: 30px auto;
+    }
+
+    h1 { color: #55d68b; }
+
+    .panel {
+      background: #1c2822;
+      padding: 22px;
+      border-radius: 14px;
+      margin-bottom: 20px;
+    }
+
+    input {
+      width: 100%;
+      padding: 13px;
+      margin: 9px 0;
+      border-radius: 7px;
+      border: 1px solid #52645a;
+      background: #101714;
+      color: white;
+      font-size: 16px;
+    }
+
+    button {
+      padding: 11px 17px;
+      border: 0;
+      border-radius: 7px;
+      cursor: pointer;
+      font-weight: bold;
+      margin: 5px;
+    }
+
+    .login-btn, .accept {
+      background: #35c879;
+      color: #07150d;
+    }
+
+    .reject {
+      background: #e34c4c;
+      color: white;
+    }
+
+    .logout {
+      background: #46534b;
+      color: white;
+    }
+
+    .filter {
+      background: #34443a;
+      color: white;
+    }
+
+    .filter.active {
+      background: #35c879;
+      color: #07150d;
+    }
+
+    .booking {
+      background: #25352c;
+      border: 1px solid #405449;
+      padding: 18px;
+      border-radius: 10px;
+      margin: 14px 0;
+      overflow-wrap: anywhere;
+    }
+
+    .booking p {
+      margin: 9px 0;
+      color: #d4e2d8;
+    }
+
+    .status {
+      color: #55d68b;
+      font-weight: bold;
+    }
+
+    #dashboard { display: none; }
+    #message { color: #ffb8b8; }
+  </style>
+</head>
+
+<body>
+<div class="container">
+
+  <h1>SHINOVA</h1>
+  <p>Admin Booking Dashboard</p>
+
+  <div class="panel" id="login">
+    <h2>Admin Login</h2>
+
+    <input id="email" type="email"
+      placeholder="Admin email">
+
+    <input id="password" type="password"
+      placeholder="Admin password">
+
+    <button class="login-btn" id="loginBtn">
+      Login
+    </button>
+
+    <p id="message"></p>
+  </div>
+
+  <div id="dashboard">
+    <div class="panel">
+      <h2>Manage Bookings</h2>
+      <button class="logout" id="logoutBtn">Logout</button>
+      <div id="filters">
+        <button class="filter active" data-status="all">All</button>
+        <button class="filter" data-status="pending">Pending</button>
+        <button class="filter" data-status="confirmed">Confirmed</button>
+        <button class="filter" data-status="rejected">Rejected</button>
+      </div>
+    </div>
+
+    <div id="bookings"></div>
+  </div>
+
+</div>
+
+<script>
+const SUPABASE_URL =
+  "https://scxxmchbjprqexeskcgv.supabase.co";
+
+// Yahan apni existing Publishable API Key paste karo.
+// Secret ya service_role key kabhi mat lagana.
+const SUPABASE_KEY = "sb_publishable_gCq_ZaQ2x-OZjH6WiockBg_xZXIT5xg";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+let allBookings = [];
+let currentFilter = "all";
+
+const loginBox = document.getElementById("login");
+const dashboard = document.getElementById("dashboard");
+const message = document.getElementById("message");
+
+function showMessage(text) {
+  message.textContent = text;
+}
+
+async function checkAdmin() {
+  const { data, error } = await db.rpc("is_shinova_admin");
+
+  if (error || data !== true) {
+    await db.auth.signOut();
+    throw new Error("Admin access denied.");
+  }
+}
+
+async function showDashboard() {
+  await checkAdmin();
+
+  loginBox.style.display = "none";
+  dashboard.style.display = "block";
+
+  await loadBookings();
+}
+
+document.getElementById("loginBtn").addEventListener("click", async () => {
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+
+  if (!email || !password) {
+    showMessage("Enter your email and password.");
+    return;
+  }
+
+  showMessage("Logging in...");
+
+  const { error } = await db.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  if (error) {
+    showMessage(error.message);
+    return;
+  }
+
+  try {
+    await showDashboard();
+  } catch (err) {
+    showMessage(err.message);
+  }
+});
+
+async function loadBookings() {
+  const list = document.getElementById("bookings");
+  list.textContent = "Loading bookings...";
+
+  const { data, error } = await db
+    .from("bookings")
+    .select("*");
+
+  if (error) {
+    list.textContent = "Could not load bookings: " + error.message;
+    return;
+  }
+
+  allBookings = data || [];
+  renderBookings();
+}
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
+
+function renderBookings() {
+  const list = document.getElementById("bookings");
+  list.replaceChildren();
+
+  const filtered = allBookings.filter(booking =>
+    currentFilter === "all" ||
+    (booking.status || "pending") === currentFilter
+  );
+
+  if (!filtered.length) {
+    list.textContent = "No bookings found.";
+    return;
+  }
+
+  filtered.forEach(booking => {
+    const status = booking.status || "pending";
+
+    const card = document.createElement("div");
+    card.className = "booking";
+
+    card.innerHTML = `
+      <h3>${escapeHTML(booking.customer_name)}</h3>
+      <p><b>Email:</b> ${escapeHTML(booking.email)}</p>
+      <p><b>Phone:</b> ${escapeHTML(booking.phone)}</p>
+      <p><b>Service:</b> ${escapeHTML(booking.service)}</p>
+      <p><b>Date:</b> ${escapeHTML(booking.booking_date)}</p>
+      <p><b>Time:</b> ${escapeHTML(booking.booking_time)}</p>
+      <p><b>Address:</b> ${escapeHTML(booking.address)}</p>
+      <p><b>Details:</b> ${escapeHTML(booking.details)}</p>
+      <p class="status">Status: ${escapeHTML(status)}</p>
+
+      ${
+        status === "pending"
+        ? `<button class="accept" data-action="confirmed"
+             data-id="${escapeHTML(booking.id)}">Accept</button>
+           <button class="reject" data-action="rejected"
+             data-id="${escapeHTML(booking.id)}">Reject</button>`
+        : ""
+      }
+    `;
+
+    list.appendChild(card);
+  });
+}
+
+document.getElementById("bookings").addEventListener("click", async event => {
+  const button = event.target.closest("button[data-action]");
+  if (!button) return;
+
+  const id = button.dataset.id;
+  const newStatus = button.dataset.action;
+
+  if (!confirm("Are you sure you want to " + newStatus + " this booking?")) {
+    return;
+  }
+
+  button.disabled = true;
+
+  const { error } = await db
+    .from("bookings")
+    .update({ status: newStatus })
+    .eq("id", id);
+
+  if (error) {
+    alert("Update failed: " + error.message);
+    button.disabled = false;
+    return;
+  }
+
+  alert("Booking " + newStatus + " successfully!");
+  await loadBookings();
+});
+
+document.getElementById("filters").addEventListener("click", event => {
+  const button = event.target.closest("button[data-status]");
+  if (!button) return;
+
+  currentFilter = button.dataset.status;
+
+  document.querySelectorAll(".filter").forEach(btn =>
+    btn.classList.toggle("active", btn === button)
+  );
+
+  renderBookings();
+});
+
+document.getElementById("logoutBtn").addEventListener("click", async () => {
+  await db.auth.signOut();
+  dashboard.style.display = "none";
+  loginBox.style.display = "block";
+  document.getElementById("password").value = "";
+  showMessage("You are logged out.");
+});
+
+db.auth.getSession().then(async ({ data }) => {
+  if (data.session) {
+    try {
+      await showDashboard();
+    } catch (err) {
+      showMessage(err.message);
+    }
+  }
+});
+</script>
+
+</body>
+</html>
