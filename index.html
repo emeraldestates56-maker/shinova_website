@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SHINOVA | Premium Detailing Services</title>
+<style>
+:root{--gold:#d6ad55;--black:#090909;--panel:#151515;--muted:#aaa}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--black);color:#fff;font-family:Arial,sans-serif;line-height:1.6}
+header{display:flex;justify-content:space-between;align-items:center;padding:20px 7%;border-bottom:1px solid #292929;position:sticky;top:0;background:#090909ee;z-index:5}
+.logo{font-size:25px;font-weight:900;letter-spacing:4px;color:var(--gold)}
+nav a{color:#fff;text-decoration:none;margin-left:22px;font-size:14px}
+nav a:hover{color:var(--gold)}
+.hero{min-height:570px;padding:110px 8%;display:flex;align-items:center;background:linear-gradient(90deg,#090909 15%,#090909d9 55%,#09090977),url('https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=1800&q=85') center/cover}
+.hero-content{max-width:650px}
+.eyebrow{color:var(--gold);letter-spacing:4px;font-size:12px;font-weight:bold}
+h1{font-size:clamp(42px,7vw,76px);line-height:1.05;margin:18px 0}
+h1 span{color:var(--gold)}
+.hero p{color:#ddd;font-size:18px;max-width:540px}
+.btn{display:inline-block;background:var(--gold);color:#090909;padding:14px 25px;text-decoration:none;font-weight:bold;border:0;cursor:pointer;margin-top:18px}
+section{padding:75px 8%}
+.section-title{text-align:center;margin-bottom:38px}
+.section-title h2{font-size:34px;margin:8px 0}
+.section-title p{color:var(--muted)}
+.services{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.service{background:var(--panel);border:1px solid #292929;padding:28px;border-radius:8px}
+.service .symbol{font-size:34px}
+.service h3{color:var(--gold);font-size:21px}
+.service p{color:#bbb}
+.service small{color:var(--gold)}
+.booking-wrap{max-width:760px;margin:auto;background:var(--panel);padding:32px;border:1px solid #333;border-radius:8px}
+form{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+label{font-size:13px;color:#ddd}
+input,select,textarea{width:100%;padding:13px;margin-top:6px;background:#090909;color:white;border:1px solid #444;border-radius:4px;font:inherit}
+textarea{min-height:95px;resize:vertical}
+.full{grid-column:1/-1}
+form button{grid-column:1/-1}
+.note{color:#aaa;font-size:12px;margin-top:14px}
+.about{background:#111;text-align:center}
+.about p{max-width:700px;margin:15px auto;color:#bbb}
+footer{text-align:center;padding:30px 15px;border-top:1px solid #292929;color:#aaa}
+footer strong{color:var(--gold);letter-spacing:3px}
+@media(max-width:700px){
+ header{padding:16px 5%;flex-wrap:wrap;gap:12px}
+ nav{width:100%;display:flex;gap:16px;flex-wrap:wrap}
+ nav a{margin:0;font-size:13px}
+ .hero{min-height:490px;padding:75px 7%}
+ section{padding:55px 6%}
+ .services{grid-template-columns:1fr}
+ form{grid-template-columns:1fr}
+ .full,form button{grid-column:auto}
+ .booking-wrap{padding:22px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">SHINOVA</div>
+  <nav>
+    <a href="#home">Home</a>
+    <a href="#services">Services</a>
+    <a href="#booking">Book Now</a>
+    <a href="#contact">Contact</a>
+  </nav>
+</header>
+
+<main>
+<section class="hero" id="home">
+  <div class="hero-content">
+    <div class="eyebrow">PREMIUM PROPERTY & VEHICLE CARE</div>
+    <h1>MAKE EVERY<br>DETAIL <span>SHINE.</span></h1>
+    <p>Professional car detailing, driveway pressure washing and lawn care — quality service brought right to your door.</p>
+    <a class="btn" href="#booking">REQUEST A BOOKING</a>
+  </div>
+</section>
+
+<section id="services">
+  <div class="section-title">
+    <div class="eyebrow">WHAT WE DO</div>
+    <h2>Our Premium Services</h2>
+    <p>Careful work. Beautiful results. Every time.</p>
+  </div>
+  <div class="services">
+    <article class="service">
+      <div class="symbol">🚘</div>
+      <h3>Car Detailing</h3>
+      <p>Give your vehicle the care it deserves with professional interior and exterior cleaning.</p>
+      <small>REQUEST YOUR QUOTE</small>
+    </article>
+    <article class="service">
+      <div class="symbol">💦</div>
+      <h3>Driveway Pressure Washing</h3>
+      <p>Refresh your outdoor surfaces and remove built-up dirt with a thorough pressure wash.</p>
+      <small>REQUEST YOUR QUOTE</small>
+    </article>
+    <article class="service">
+      <div class="symbol">🌿</div>
+      <h3>Grass Cutting</h3>
+      <p>Keep your lawn neat, tidy and looking its best with reliable grass-cutting service.</p>
+      <small>REQUEST YOUR QUOTE</small>
+    </article>
+  </div>
+</section>
+
+<section class="about">
+  <div class="eyebrow">THE SHINOVA STANDARD</div>
+  <h2>Professional Service, At Your Door</h2>
+  <p>We believe the little details make a big difference. SHINOVA is focused on dependable service, quality results and making your life easier.</p>
+</section>
+
+<section id="booking">
+  <div class="section-title">
+    <div class="eyebrow">LET'S GET STARTED</div>
+    <h2>Request Your Booking</h2>
+    <p>Tell us what you need. We'll review your request.</p>
+  </div>
+  <div class="booking-wrap">
+    <form id="bookingForm">
+      <div>
+        <label for="name">Full Name</label>
+        <input id="name" name="name" required placeholder="Your name">
+      </div>
+      <div>
+        <label for="email">Email Address</label>
+        <input id="email" name="email" type="email" required placeholder="you@example.com">
+      </div>
+      <div>
+        <label for="phone">Phone Number</label>
+        <input id="phone" name="phone" type="tel" required placeholder="Your phone number">
+      </div>
+      <div>
+        <label for="service">Choose a Service</label>
+        <select id="service" name="service" required>
+          <option value="">Select a service</option>
+          <option>Car Detailing</option>
+          <option>Driveway Pressure Washing</option>
+          <option>Grass Cutting</option>
+        </select>
+      </div>
+      <div>
+        <label for="date">Preferred Date</label>
+        <input id="date" name="date" type="date" required>
+      </div>
+      <div>
+        <label for="time">Preferred Time</label>
+        <select id="time" name="time" required>
+          <option value="">Select a time</option>
+          <option>8:00 AM</option><option>9:00 AM</option>
+          <option>10:00 AM</option><option>11:00 AM</option>
+          <option>12:00 PM</option><option>1:00 PM</option>
+          <option>2:00 PM</option><option>3:00 PM</option>
+          <option>4:00 PM</option><option>5:00 PM</option>
+        </select>
+      </div>
+      <div class="full">
+        <label for="address">Service Address</label>
+        <input id="address" name="address" required placeholder="Your full address">
+      </div>
+      <div class="full">
+        <label for="details">Additional Details</label>
+        <textarea id="details" name="details" placeholder="Tell us anything else we should know"></textarea>
+      </div>
+      <button class="btn" type="submit">CONTINUE</button>
+    </form>
+    <p class="note">Booking requests will be enabled after the secure booking system is connected.</p>
+  </div>
+</section>
+</main>
+
+<footer id="contact">
+  <strong>SHINOVA</strong>
+  <p>Premium Detailing & Property Care</p>
+  <p>Service hours: 8:00 AM – 6:00 PM</p>
+  <p>Contact details coming soon</p>
+  <small>© 2026 SHINOVA. All rights reserved.</small>
+</footer>
+
+<script>
+document.getElementById('bookingForm').addEventListener('submit', function(event) {
+  event.preventDefault();
+  alert('Thank you! The online booking system is being set up. Please check back soon.');
+});
+</script>
+</body>
+</html>
