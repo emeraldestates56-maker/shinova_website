@@ -183,5 +183,45 @@ document.getElementById('bookingForm').addEventListener('submit', function(event
   alert('Thank you! The online booking system is being set up. Please check back soon.');
 });
 </script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = "https://scxxmchbjprqexeskcgv.supabase.co/rest/v1/";
+const SUPABASE_KEY = "sb_publishable_gCq_ZaQ2x-OZjH6WiockBg_xZXIT5xg";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+const bookingForm = document.getElementById("bookingForm");
+
+bookingForm.addEventListener("submit", async function(event) {
+  event.preventDefault();
+  event.stopImmediatePropagation();
+
+  const booking = {
+    customer_name: document.getElementById("name").value,
+    email: document.getElementById("email").value,
+    phone: document.getElementById("phone").value,
+    service: document.getElementById("service").value,
+    booking_date: document.getElementById("date").value,
+    booking_time: document.getElementById("time").value,
+    address: document.getElementById("address").value,
+    details: document.getElementById("details").value,
+    status: "pending"
+  };
+
+  const { error } = await db
+    .from("bookings")
+    .insert([booking]);
+
+  if (error) {
+    alert("Booking failed: " + error.message);
+  } else {
+    alert("Your booking request has been submitted!");
+    bookingForm.reset();
+  }
+}, true);
+</script>
 </body>
 </html>
