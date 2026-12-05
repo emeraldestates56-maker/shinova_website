@@ -211,7 +211,11 @@ bookingForm.addEventListener("submit", async function(event) {
     .insert([booking]);
 
   if (error) {
-    alert("Booking failed: " + error.message);
+    if (error.code === "23505") {
+  alert("Sorry! This date and time is already booked. Please choose another slot.");
+} else {
+  alert("Booking failed: " + error.message);
+}
   } else {
     alert("Your booking request has been submitted!");
     bookingForm.reset();
