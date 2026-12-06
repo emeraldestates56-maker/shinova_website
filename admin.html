@@ -136,6 +136,8 @@
     </div>
 
     <div id="bookings"></div>
+    <h2>Customer Reviews</h2>
+<div id="reviews"></div>
   </div>
 
 </div>
@@ -180,6 +182,7 @@ async function showDashboard() {
   dashboard.style.display = "block";
 
   await loadBookings();
+  await loadReviews();
 }
 
 document.getElementById("loginBtn").addEventListener("click", async () => {
@@ -330,7 +333,72 @@ document.getElementById("logoutBtn").addEventListener("click", async () => {
   document.getElementById("password").value = "";
   showMessage("You are logged out.");
 });
+async function loadReviews() {
+  const list = document.getElementById("reviews");
+  list.textContent = "Loading reviews...";
 
+  const { data, error } = await db
+    .from("reviews")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    list.textContent = "Could not load reviews: " + error.message;
+    return;
+  }
+
+  list.replaceChildren();
+
+  if (!data.length) {
+    list.textContent = "No reviews found.";
+    return;
+  }
+
+  data.forEach(review => {
+    const card = document.createElement("div");
+    card.className = "booking";
+
+    const details = document.createElement("p");
+    details.textContent =
+      review.customer_name + " | " +
+      "⭐".repeat(review.rating) + " | " +
+      review.review_text;
+
+    const status = document.createElement("p");
+    status.textContent = review.approved ? "Approved" : "Pending approval";
+
+    card.append(details, status);
+
+    if (!review.approved) {
+      const approve = document.createElement("button");
+      approve.textContent = "Approve";
+      approve.addEventListener("click", () => updateReview(review.id, true));
+
+      const reject = document.createElement("button");
+      reject.textContent = "Reject";
+      reject.addEventListener("click", () => updateReview(review.id, false));
+
+      card.append(approve, reject);
+    }
+
+    list.appendChild(card);
+  });
+}
+
+async function updateReview(id, approved) {
+  const { error } = await db
+    .from("reviews")
+    .update({ approved })
+    .eq("id", id);
+
+  if (error) {
+    alert("Review update failed: " + error.message);
+    return;
+  }
+
+  alert(approved ? "Review approved!" : "Review rejected!");
+  await loadReviews();
+}
 db.auth.getSession().then(async ({ data }) => {
   if (data.session) {
     try {
