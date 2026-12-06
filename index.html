@@ -172,7 +172,32 @@ syst<footer id="contact">
   <p>Contact us: <a href="mailto:Emeraldestates56@gmail.com">Emeraldestates56@gmail.com</a></p>
   <small>© 2026 SHINOVA. All rights reserved.</small>
 </footer>
+<section id="reviews" style="padding: 40px 20px; text-align: center;">
+  <h2>Customer Reviews</h2>
+  <p>Share your experience with SHINOVA</p>
 
+  <form id="reviewForm">
+    <input id="reviewName" type="text" placeholder="Your Name" required>
+    <br><br>
+
+    <select id="reviewRating" required>
+      <option value="">Select Rating</option>
+      <option value="5">⭐⭐⭐⭐⭐</option>
+      <option value="4">⭐⭐⭐⭐</option>
+      <option value="3">⭐⭐⭐</option>
+      <option value="2">⭐⭐</option>
+      <option value="1">⭐</option>
+    </select>
+    <br><br>
+
+    <textarea id="reviewText" placeholder="Write your review" required></textarea>
+    <br><br>
+
+    <button type="submit">Submit Review</button>
+  </form>
+
+  <div id="reviewsList"></div>
+</section>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -266,6 +291,60 @@ bookingForm.addEventListener("submit", async function(event) {
     bookingForm.reset();
   }
 }, true);
+ const reviewForm = document.getElementById("reviewForm");
+const reviewsList = document.getElementById("reviewsList");
+
+async function loadReviews() {
+  const { data, error } = await db
+    .from("reviews")
+    .select("customer_name, rating, review_text, created_at")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    reviewsList.textContent = "Could not load reviews.";
+    return;
+  }
+
+  reviewsList.innerHTML = "";
+
+  data.forEach(review => {
+    const card = document.createElement("div");
+    const name = document.createElement("strong");
+    const rating = document.createElement("p");
+    const message = document.createElement("p");
+
+    name.textContent = review.customer_name;
+    rating.textContent = "⭐".repeat(review.rating);
+    message.textContent = review.review_text;
+
+    card.append(name, rating, message);
+    reviewsList.appendChild(card);
+  });
+}
+
+reviewForm.addEventListener("submit", async function(event) {
+  event.preventDefault();
+
+  const review = {
+    customer_name: document.getElementById("reviewName").value,
+    rating: Number(document.getElementById("reviewRating").value),
+    review_text: document.getElementById("reviewText").value
+  };
+
+  const { error } = await db
+    .from("reviews")
+    .insert([review]);
+
+  if (error) {
+    alert("Review failed: " + error.message);
+  } else {
+    alert("Thank you for your review!");
+    reviewForm.reset();
+    loadReviews();
+  }
+});
+
+loadReviews();
 </script>
 </body>
 </html>
